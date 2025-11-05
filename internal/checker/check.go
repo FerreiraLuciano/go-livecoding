@@ -1,7 +1,6 @@
 package checker
 
 import (
-	"fmt"
 	"net/http"
 	"time"
 )
@@ -21,7 +20,10 @@ func CheckURL(url string) CheckResult {
 	if err != nil {
 		return CheckResult{
 			Target: url,
-			Err:    fmt.Errorf("Failed to fetch URL : %w", err),
+			Err: &UnreachableError{
+				URL: url,
+				Err: err,
+			},
 		}
 	}
 

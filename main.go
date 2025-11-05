@@ -1,6 +1,13 @@
 package main
 
+// step 1 : intro go routine
+// step 2 : channels
+// step 3 : erreurs personalisées
+// step 4 : subcommandes
+// step 5 : manipulation de données avec fichier json
+
 import (
+	"errors"
 	"fmt"
 	"liveCoding/internal/checker"
 	"sync"
@@ -37,7 +44,7 @@ func main() {
 		"https://www.movie.review/genre/comedy",
 		"https://www.gaming.forum/topic/strategy",
 	}
-	
+
 	var wg sync.WaitGroup
 
 	wg.Add(len(targets))
@@ -48,7 +55,13 @@ func main() {
 			result := checker.CheckURL(u)
 
 			if result.Err != nil {
-				fmt.Printf("KO %s : erreur - %v\n", result.Target, result.Err)
+				var unreachable *checker.UnreachableError
+
+				if errors.As(result.Err, &unreachable) {
+					fmt.Printf("%s est innaccessible : %v\n", unreachable.URL, unreachable.Err)
+				} else {
+					fmt.Printf("%s : erreur - %v\n", result.Target, result.Err)
+				}
 			} else {
 				fmt.Printf("OK %s - %s\n", result.Target, result.Status)
 			}
