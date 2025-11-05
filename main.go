@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"liveCoding/internal/checker"
+	"sync"
 )
 
 func main() {
@@ -36,20 +37,23 @@ func main() {
 		"https://www.movie.review/genre/comedy",
 		"https://www.gaming.forum/topic/strategy",
 	}
+	
+	var wg sync.WaitGroup
 
-	results := make(chan checker.CheckResult)
+	wg.Add(len(targets))
 
 	for _, url := range targets {
-		go checker.CheckURL(url, results)
+		go func(u string) {
+			defer wg.Done()
+			result := checker.CheckURL(u)
+
+			if result.Err != nil {
+				fmt.Printf("KO %s : erreur - %v\n", result.Target, result.Err)
+			} else {
+				fmt.Printf("OK %s - %s\n", result.Target, result.Status)
+			}
+		}(url)
 	}
 
-	for range targets {
-		result := <-results
-		if result.Err != nil {
-			fmt.Printf("KO %s : erreur - %v\n", result.Target, result.Err)
-		} else {
-			fmt.Printf("OK %s - %s\n", result.Target, result.Status)
-		}
-	}
-
+	wg.Wait()
 }
